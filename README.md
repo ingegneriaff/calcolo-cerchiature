@@ -46,3 +46,9 @@ I coefficienti sono criteri economici orientativi definiti per lo strumento e no
 
 
 Aggiornamento v2.2: la complessità è selezionabile con controlli grafici coerenti con il tema; il coefficiente Kc applicato è visibile per ogni cerchiatura ed è riportato nel riepilogo Word. Il campo aspettativa professionista è obbligatorio e il calcolo viene bloccato se il valore è assente, non valido o pari a zero.
+
+
+## Aggiornamento 2.3
+- Ripartizione grafica e Word: progettazione prima della Direzione Lavori.
+- Percentuale di progettazione calcolata dinamicamente sul totale, tenendo conto del tetto massimo del sopralluogo.
+- Riepilogo Word semplificato: rimossi intestazione dello studio, aspettativa professionista, scostamento e criterio di calcolo.
