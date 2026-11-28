@@ -25,12 +25,24 @@ function addRow(values={}) {
   card.querySelector('.thickness').value = values.thickness ?? '';
   card.querySelector('.width').value = values.width ?? '';
   card.querySelector('.height').value = values.height ?? '';
-  if(values.material === 'ca') card.querySelector('input[value="ca"]').checked = true;
-  // I due radio devono condividere lo stesso name all'interno della singola cerchiatura.
-  // In questo modo selezionare C.A. deseleziona automaticamente Acciaio e viceversa,
-  // senza interferire con le altre cerchiature.
-  const materialGroup = `material-${++rowId}`;
-  card.querySelectorAll('.material').forEach(input => { input.name = materialGroup; });
+  // Selezione esclusiva gestita esplicitamente via JavaScript.
+  // Checkbox indipendenti: quando se ne attiva una, l'altra viene spenta
+  // esclusivamente all'interno della stessa scheda.
+  const steel = card.querySelector('.material[value="acciaio"]');
+  const concrete = card.querySelector('.material[value="ca"]');
+  steel.checked = values.material !== 'ca';
+  concrete.checked = values.material === 'ca';
+  [steel, concrete].forEach(selected => {
+    selected.addEventListener('change', () => {
+      if (selected.checked) {
+        (selected === steel ? concrete : steel).checked = false;
+      } else if (!steel.checked && !concrete.checked) {
+        // Mantiene sempre un materiale selezionato.
+        selected.checked = true;
+      }
+      invalidateResults();
+    });
+  });
   card.querySelector('.remove-btn').addEventListener('click',()=>{card.remove();renumberRows();invalidateResults();});
   rowsContainer.appendChild(fragment);
   renumberRows();
