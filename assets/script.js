@@ -1,8 +1,6 @@
-/* Calcolo Parcella Cerchiature - algoritmo parametrico v2.0.
-   Coefficienti economici orientativi, modificabili nella configurazione sottostante.
-   Non costituiscono parametri normativi o tariffe professionali ufficiali. */
+/* Calcolo Parcella Cerchiature - algoritmo parametrico v3.0. */
 const CONFIG = {
-  baseStandard: 700,
+  baseStandard: 900,
   thicknessBands: [
     { max: 30, coefficient: 1.00 },
     { max: 45, coefficient: 1.10 },
@@ -23,15 +21,27 @@ const CONFIG = {
     { max: Infinity, coefficient: 1.20 }
   ],
   materialCoefficients: { acciaio: 1.00, ca: 1.20 },
-  complexityCoefficients: { ordinaria: 1.00, media: 1.15, elevata: 1.30 },
-  discountFromIndex: 2, // terza cerchiatura (indice 2)
+  complexityCoefficients: { ordinaria: 1.00, media: 1.20, elevata: 1.40 },
+  complexityThresholds: { ordinaryMax: 3, mediumMax: 7 },
+  discountFromIndex: 2,
   multipleOpeningDiscount: 0.10,
   siteRate: 0.08,
+  siteMinimum: 120,
   siteCap: 150,
   dlRate: 0.20,
   roundingUnit: 10
 };
 
+const COMPLEXITY_FACTORS = {
+  masonry: { label: 'Muratura', options: { mattoni: 0, mista: 1, pietrame: 2 } },
+  building: { label: 'Edificio', options: { indipendente: 0, plurifamiliare: 1, condominio: 2 } },
+  floor: { label: 'Piano', options: { alto: 0, intermedio: 1, terra: 2, interrato: 2 } },
+  constraint: { label: 'Vincolo', options: { no: 0, si: 2 } },
+  access: { label: 'Accessibilità', options: { agevole: 0, limitata: 1, difficile: 2 } },
+  interference: { label: 'Interferenze', options: { nessuna: 0, limitate: 1, rilevanti: 2 } }
+};
+
+const COMPLEXITY_NAMES = { ordinaria: 'Ordinaria', media: 'Media', elevata: 'Elevata' };
 const rowsContainer = document.getElementById('rowsContainer');
 const template = document.getElementById('rowTemplate');
 let lastCalculation = null;
@@ -44,25 +54,51 @@ function coefficientFor(value, bands) {
   return bands.find(band => value <= band.max).coefficient;
 }
 
+function complexityResult(factors) {
+  const points = Object.entries(factors).reduce((sum, [key, value]) => {
+    const factor = COMPLEXITY_FACTORS[key];
+    return sum + factor.options[value];
+  }, 0);
+  let level;
+  if (points <= CONFIG.complexityThresholds.ordinaryMax) level = 'ordinaria';
+  else if (points <= CONFIG.complexityThresholds.mediumMax) level = 'media';
+  else level = 'elevata';
+  return { points, level, coefficient: CONFIG.complexityCoefficients[level] };
+}
+
 function addRow(values = {}) {
   const fragment = template.content.cloneNode(true);
   const card = fragment.querySelector('.opening-card');
   rowSequence += 1;
-  const complexityGroupName = `complexity-${rowSequence}`;
-  card.querySelectorAll('.complexity-choice').forEach(input => { input.name = complexityGroupName; });
   card.querySelector('.thickness').value = values.thickness ?? '';
   card.querySelector('.width').value = values.width ?? '';
   card.querySelector('.height').value = values.height ?? '';
-  const initialComplexity = values.complexity ?? 'ordinaria';
-  const complexityInputs = [...card.querySelectorAll('.complexity-choice')];
-  complexityInputs.forEach(input => { input.checked = input.value === initialComplexity; });
+
+  const factorDefaults = values.complexityFactors || {};
+  const factorSelects = [...card.querySelectorAll('.complexity-factor-select')];
   const updateComplexityFactor = () => {
-    const selected = card.querySelector('.complexity-choice:checked');
-    const factor = CONFIG.complexityCoefficients[selected ? selected.value : 'ordinaria'];
-    card.querySelector('.complexity-factor').textContent = `× ${factor.toFixed(2).replace('.', ',')}`;
+    const selectedFactors = {};
+    let complete = true;
+    factorSelects.forEach(select => {
+      if (!select.value) complete = false;
+      else selectedFactors[select.dataset.factor] = select.value;
+    });
+    const feedback = card.querySelector('.complexity-feedback');
+    if (!complete) {
+      feedback.innerHTML = 'Seleziona tutte le caratteristiche per determinare Kc';
+      feedback.classList.add('incomplete');
+    } else {
+      const result = complexityResult(selectedFactors);
+      feedback.textContent = `Punteggio: ${result.points}/12 · ${COMPLEXITY_NAMES[result.level]} · Kc × ${result.coefficient.toFixed(2).replace('.', ',')}`;
+      feedback.classList.remove('incomplete');
+    }
     invalidateResults();
   };
-  complexityInputs.forEach(input => input.addEventListener('change', updateComplexityFactor));
+  factorSelects.forEach(select => {
+    const key = select.dataset.factor;
+    if (factorDefaults[key]) select.value = factorDefaults[key];
+    select.addEventListener('change', updateComplexityFactor);
+  });
   updateComplexityFactor();
 
   // Selezione esclusiva del materiale, indipendente per ogni cerchiatura.
@@ -116,13 +152,21 @@ function readRows() {
     if (![thickness, width, height].every(value => Number.isFinite(value) && value > 0)) {
       throw new Error(`Completa correttamente tutte le dimensioni della cerchiatura ${i + 1}.`);
     }
+    const complexityFactors = {};
+    const factorSelects = [...card.querySelectorAll('.complexity-factor-select')];
+    const missingFactor = factorSelects.find(select => !select.value);
+    if (missingFactor) {
+      const label = COMPLEXITY_FACTORS[missingFactor.dataset.factor].label;
+      throw new Error(`Seleziona il valore di "${label}" per la cerchiatura ${i + 1}.`);
+    }
+    factorSelects.forEach(select => { complexityFactors[select.dataset.factor] = select.value; });
     const selectedMaterial = card.querySelector('.material:checked');
     data.push({
       thickness,
       width,
       height,
       material: selectedMaterial ? selectedMaterial.value : 'acciaio',
-      complexity: (card.querySelector('.complexity-choice:checked') || {}).value || 'ordinaria'
+      complexityFactors
     });
   }
   if (!data.length) throw new Error('Inserisci almeno una cerchiatura completa.');
@@ -135,19 +179,21 @@ function priceOpening(item, index) {
   const kDimension = (kThickness + kWidth) / 2;
   const kHeight = coefficientFor(item.height, CONFIG.heightBands);
   const kMaterial = CONFIG.materialCoefficients[item.material];
-  const kComplexity = CONFIG.complexityCoefficients[item.complexity];
-  const undiscounted = CONFIG.baseStandard * kDimension * kHeight * kMaterial * kComplexity;
+  const complexity = complexityResult(item.complexityFactors);
+  const undiscounted = CONFIG.baseStandard * kDimension * kHeight * kMaterial * complexity.coefficient;
   const discount = index >= CONFIG.discountFromIndex ? CONFIG.multipleOpeningDiscount : 0;
   const discounted = undiscounted * (1 - discount);
   const price = roundTo(discounted, CONFIG.roundingUnit);
   return {
     ...item,
+    complexityPoints: complexity.points,
+    complexity: complexity.level,
     kThickness,
     kWidth,
     kDimension,
     kHeight,
     kMaterial,
-    kComplexity,
+    kComplexity: complexity.coefficient,
     undiscounted,
     discount,
     price
@@ -163,7 +209,7 @@ function calculate() {
   }
   const items = readRows().map(priceOpening);
   const total = items.reduce((sum, item) => sum + item.price, 0);
-  const site = Math.min(total * CONFIG.siteRate, CONFIG.siteCap);
+  const site = Math.min(Math.max(total * CONFIG.siteRate, CONFIG.siteMinimum), CONFIG.siteCap);
   const dl = total * CONFIG.dlRate;
   const design = total - site - dl;
   const deviation = (expectation - total) / total * 100;
@@ -183,7 +229,7 @@ function render(result) {
       <td>${index + 1}</td>
       <td>${item.material === 'ca' ? 'C.A.' : 'Acciaio'}</td>
       <td>${item.thickness} × ${item.width} × ${item.height}</td>
-      <td>${({ ordinaria: 'Ordinaria', media: 'Media', elevata: 'Elevata' })[item.complexity]}</td>
+      <td>${COMPLEXITY_NAMES[item.complexity]} (${item.complexityPoints} pt)</td>
       <td>× ${item.kComplexity.toFixed(2).replace('.', ',')}</td>
       <td>${euro(item.price)}</td>
     </tr>`).join('');
@@ -214,13 +260,12 @@ function exportWord() {
   const esc = value => String(value).replace(/[&<>"']/g, character => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[character]));
-  const complexityNames = { ordinaria: 'Ordinaria', media: 'Media', elevata: 'Elevata' };
   const rows = result.items.map((item, index) => `
     <tr>
       <td>${index + 1}</td><td>${item.material === 'ca' ? 'C.A.' : 'Acciaio'}</td>
       <td>${item.thickness}</td><td>${item.width}</td><td>${item.height}</td>
-      <td>${complexityNames[item.complexity]}</td><td>${item.kComplexity.toFixed(2)}</td><td>${item.kThickness.toFixed(2)}</td>
-      <td>${item.kWidth.toFixed(2)}</td><td>${item.kHeight.toFixed(2)}</td>
+      <td>${COMPLEXITY_NAMES[item.complexity]} (${item.complexityPoints} pt)</td><td>${item.kComplexity.toFixed(2)}</td>
+      <td>${item.kThickness.toFixed(2)}</td><td>${item.kWidth.toFixed(2)}</td><td>${item.kHeight.toFixed(2)}</td>
       <td>${item.discount ? '10%' : '—'}</td><td>${euro(item.price)}</td>
     </tr>`).join('');
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -231,10 +276,9 @@ function exportWord() {
     <h1>Riepilogo parcella cerchiature</h1>
     <table><tr><th>#</th><th>Materiale</th><th>Spessore</th><th>Larghezza</th><th>Altezza</th><th>Complessità</th><th>Kc</th><th>Ks</th><th>Kl</th><th>Kh</th><th>Sconto</th><th>Stima</th></tr>${rows}</table>
     <p class="total">Totale stimato: ${esc(euro(result.total))}</p>
-    <p>Sopralluogo (8%, massimo 150 €): ${esc(euro(result.site))}<br>
+    <p>Sopralluogo (8%, minimo 120 €, massimo 150 €): ${esc(euro(result.site))}<br>
     Progettazione, disegni e deposito sismico (${result.designPercentage.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%): ${esc(euro(result.design))}<br>
     Direzione lavori (20%): ${esc(euro(result.dl))}</p>
-
     </body></html>`;
   const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
   const url = URL.createObjectURL(blob);
