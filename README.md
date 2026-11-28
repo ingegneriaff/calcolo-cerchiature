@@ -52,3 +52,8 @@ Aggiornamento v2.2: la complessità è selezionabile con controlli grafici coere
 - Ripartizione grafica e Word: progettazione prima della Direzione Lavori.
 - Percentuale di progettazione calcolata dinamicamente sul totale, tenendo conto del tetto massimo del sopralluogo.
 - Riepilogo Word semplificato: rimossi intestazione dello studio, aspettativa professionista, scostamento e criterio di calcolo.
+
+
+## Aggiornamento 2.4
+- Esportazione Word ripulita: eliminata anche la nota metodologica/descrittiva sui criteri economici.
+- Cache-busting del file JavaScript per evitare il caricamento della vecchia funzione di esportazione da cache.
