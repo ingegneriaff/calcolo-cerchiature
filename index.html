@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151d"><title>Calcolo Parcella Cerchiature | Studio Tecnico Fanchini</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">SF</div><div><div class="brand-name">STUDIO TECNICO FANCHINI</div><div class="brand-sub">STRUMENTI DI CALCOLO</div></div></div>
+    <span class="version">BASSO PIEMONTE <i></i> V 1.0</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">STIMA ECONOMICA · STRUTTURE</div>
+      <h1>CALCOLO <span>PARCELLA</span></h1>
+      <p>Stima orientativa delle prestazioni professionali per interventi di cerchiatura.</p>
+    </section>
+
+    <section class="stats-grid" aria-live="polite">
+      <article class="stat-card"><span class="stat-label">CERCHIATURE INSERITE</span><strong id="countStat">0</strong><small>elementi configurati</small></article>
+      <article class="stat-card total-card"><span class="stat-label">TOTALE STIMATO</span><strong id="totalStat">€ 0,00</strong><small>al netto di cassa e IVA</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><div class="eyebrow">01 / CONFIGURAZIONE</div><h2>Le tue cerchiature</h2></div><button class="btn btn-outline" id="addRowBtn" type="button"><b>＋</b> Aggiungi</button></div>
+      <div id="rowsContainer" class="rows-container"></div>
+      <div class="panel-foot"><span class="muted">Dimensioni espresse in centimetri</span><button id="clearBtn" class="text-button" type="button">Azzera inserimenti</button></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><div class="eyebrow">02 / CONFRONTO</div><h2>Aspettativa professionista</h2></div><span class="tag">FACOLTATIVO</span></div>
+      <label class="field-label" for="expectation">Importo desiderato <span>€</span></label>
+      <input id="expectation" class="money-input" type="number" min="0" step="50" placeholder="Es. 1.800">
+      <p class="helper">Inserisci il compenso che ritieni congruo per l'incarico: confronteremo il valore con la stima calcolata.</p>
+    </section>
+
+    <button id="calculateBtn" class="btn btn-primary calculate-btn" type="button"><span>CALCOLA PARCELLA</span><b>↗</b></button>
+
+    <section id="results" class="results hidden" aria-live="polite">
+      <div class="result-header"><div><div class="eyebrow">03 / RISULTATO</div><h2>Riepilogo economico</h2></div><span class="live-dot">CALCOLATO</span></div>
+      <div class="result-total"><span>COMPENSO PROFESSIONALE STIMATO</span><strong id="resultTotal">€ 0,00</strong><small>Importi al netto di cassa professionale e IVA</small></div>
+      <div class="breakdown">
+        <div><span>Sopralluogo <small>8%</small></span><strong id="siteFee">€ 0,00</strong></div>
+        <div><span>Progetto, disegni e denuncia sismica <small>67%</small></span><strong id="designFee">€ 0,00</strong></div>
+        <div><span>Direzione lavori <small>25%</small></span><strong id="dlFee">€ 0,00</strong></div>
+      </div>
+      <div id="comparison" class="comparison hidden"><div><span>SCOSTAMENTO DALL'ASPETTATIVA</span><strong id="deviation">0%</strong></div><p id="comparisonMessage"></p></div>
+      <div class="detail-wrap"><h3>Dettaglio per cerchiatura</h3><div class="table-scroll"><table><thead><tr><th>#</th><th>Materiale</th><th>Dimensioni (cm)</th><th>Superficie</th><th>Stima</th></tr></thead><tbody id="detailBody"></tbody></table></div></div>
+      <div class="notice"><b>Nota metodologica</b><p>Stima preliminare parametrica riferita a cerchiature standard. La valutazione non sostituisce l'analisi delle caratteristiche dell'edificio, delle condizioni esistenti, delle verifiche strutturali e dell'effettiva complessità dell'incarico. Oltre due cerchiature potrebbe rendersi necessario valutare un intervento di miglioramento sismico. Sono escluse prove in sito e prove sui materiali da costruzione.</p></div>
+      <button id="wordBtn" class="btn btn-export" type="button"><span>⇩ &nbsp; ESPORTA RIEPILOGO WORD</span></button>
+    </section>
+    <footer>STRUMENTO DI STIMA INTERNA · STUDIO TECNICO FANCHINI</footer>
+  </main>
+</div>
+<template id="rowTemplate">
+  <article class="opening-card">
+    <div class="opening-top"><div class="opening-title"><span class="opening-index">01</span><strong>CERCHIATURA</strong></div><button type="button" class="remove-btn" aria-label="Rimuovi cerchiatura" title="Rimuovi">×</button></div>
+    <div class="dimensions-grid">
+      <label>SPESSORE <span>cm</span><input class="thickness" type="number" min="1" step="1" placeholder="15"></label>
+      <label>LARGHEZZA <span>cm</span><input class="width" type="number" min="1" step="1" placeholder="100"></label>
+      <label>ALTEZZA <span>cm</span><input class="height" type="number" min="1" step="1" placeholder="220"></label>
+    </div>
+    <div class="material-row"><span>MATERIALE</span><div class="material-options"><label><input type="radio" class="material" value="acciaio" checked><span>ACCIAIO</span></label><label><input type="radio" class="material" value="ca"><span>C.A.</span></label></div></div>
+  </article>
+</template>
+<script src="assets/script.js"></script>
+</body></html>
