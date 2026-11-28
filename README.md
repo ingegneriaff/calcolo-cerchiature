@@ -43,3 +43,6 @@ Il layout si adatta a smartphone, tablet e desktop; su schermi molto stretti i c
 ## Nota
 
 I coefficienti sono criteri economici orientativi definiti per lo strumento e non costituiscono parametri normativi o tariffe professionali ufficiali. La stima non sostituisce la valutazione tecnica e professionale del singolo incarico. Importi al netto di contributo previdenziale e IVA.
+
+
+Aggiornamento v2.2: la complessità è selezionabile con controlli grafici coerenti con il tema; il coefficiente Kc applicato è visibile per ogni cerchiatura ed è riportato nel riepilogo Word. Il campo aspettativa professionista è obbligatorio e il calcolo viene bloccato se il valore è assente, non valido o pari a zero.
