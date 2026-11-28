@@ -42,13 +42,13 @@
       <div class="result-header"><div><div class="eyebrow">03 / RISULTATO</div><h2>Riepilogo economico</h2></div><span class="live-dot">CALCOLATO</span></div>
       <div class="result-total"><span>COMPENSO PROFESSIONALE STIMATO</span><strong id="resultTotal">€ 0,00</strong><small>Importi al netto di cassa professionale e IVA</small></div>
       <div class="breakdown">
-        <div><span>Sopralluogo <small>8%, massimo 150 €</small></span><strong id="siteFee">€ 0,00</strong></div>
+        <div><span>Sopralluogo <small>8%, minimo 120 €, massimo 150 €</small></span><strong id="siteFee">€ 0,00</strong></div>
         <div><span>Progettazione, disegni e deposito sismico <small id="designPercentage">0%</small></span><strong id="designFee">€ 0,00</strong></div>
         <div><span>Direzione lavori <small>20%</small></span><strong id="dlFee">€ 0,00</strong></div>
       </div>
       <div id="comparison" class="comparison hidden"><div><span>SCOSTAMENTO DALL'ASPETTATIVA</span><strong id="deviation">0%</strong></div><p id="comparisonMessage"></p></div>
       <div class="detail-wrap"><h3>Dettaglio per cerchiatura</h3><div class="table-scroll"><table><thead><tr><th>#</th><th>Materiale</th><th>Dimensioni (cm)</th><th>Complessità</th><th>Kc</th><th>Stima</th></tr></thead><tbody id="detailBody"></tbody></table></div></div>
-      <div class="notice"><b>Nota metodologica</b><p>Stima preliminare parametrica. Il compenso base è pari a 700 €, corretto mediante coefficienti per spessore, larghezza, altezza, materiale e complessità selezionata manualmente. La superficie del vano non entra direttamente nel calcolo. Dalla terza cerchiatura si applica uno sconto del 10%; il compenso di ciascuna cerchiatura è arrotondato ai 10 € più vicini. Il sopralluogo è pari all’8% del totale, con un massimo di 150 €; la Direzione Lavori è pari al 20%; la percentuale destinata a progettazione, disegni e deposito sismico è calcolata automaticamente come quota rimanente. I coefficienti sono criteri economici orientativi, non parametri normativi o tariffe professionali ufficiali. La valutazione non sostituisce l’analisi delle caratteristiche dell’edificio, delle condizioni esistenti, delle verifiche strutturali e dell’effettiva complessità dell’incarico. Sono escluse prove in sito e prove sui materiali da costruzione.</p></div>
+      <div class="notice"><b>Prestazioni escluse</b><p>Sono escluse le prove in sito e le prove sui materiali da costruzione.</p></div>
       <button id="wordBtn" class="btn btn-export" type="button"><span>⇩ &nbsp; ESPORTA RIEPILOGO WORD</span></button>
     </section>
     <footer>STRUMENTO DI STIMA INTERNA · STUDIO TECNICO FANCHINI</footer>
@@ -65,14 +65,41 @@
     <div class="material-row"><span>MATERIALE</span><div class="material-options"><label><input type="checkbox" class="material" value="acciaio" checked><span>ACCIAIO</span></label><label><input type="checkbox" class="material" value="ca"><span>C.A.</span></label></div></div>
     <fieldset class="complexity-panel">
       <legend>COMPLESSITÀ DELL'INTERVENTO</legend>
-      <div class="complexity-options" role="radiogroup" aria-label="Seleziona la complessità">
-        <label class="complexity-option"><input class="complexity-choice" type="radio" value="ordinaria" checked><span><strong>ORDINARIA</strong><small>× 1,00</small></span></label>
-        <label class="complexity-option"><input class="complexity-choice" type="radio" value="media"><span><strong>MEDIA</strong><small>× 1,15</small></span></label>
-        <label class="complexity-option"><input class="complexity-choice" type="radio" value="elevata"><span><strong>ELEVATA</strong><small>× 1,30</small></span></label>
+      <div class="complexity-grid">
+        <label>TIPOLOGIA MURATURA
+          <select class="complexity-factor-select" data-factor="masonry" required>
+            <option value="">Seleziona...</option><option value="mattoni">Mattoni regolari</option><option value="mista">Muratura mista</option><option value="pietrame">Pietrame</option>
+          </select>
+        </label>
+        <label>TIPOLOGIA EDIFICIO
+          <select class="complexity-factor-select" data-factor="building" required>
+            <option value="">Seleziona...</option><option value="indipendente">Abitazione indipendente</option><option value="plurifamiliare">Edificio plurifamiliare</option><option value="condominio">Condominio</option>
+          </select>
+        </label>
+        <label>PIANO INTERVENTO
+          <select class="complexity-factor-select" data-factor="floor" required>
+            <option value="">Seleziona...</option><option value="alto">Dal terzo piano in su</option><option value="intermedio">Primo o secondo piano</option><option value="terra">Piano terra / rialzato</option><option value="interrato">Seminterrato / interrato</option>
+          </select>
+        </label>
+        <label>PRESENZA DI VINCOLI
+          <select class="complexity-factor-select" data-factor="constraint" required>
+            <option value="">Seleziona...</option><option value="no">Edificio non vincolato</option><option value="si">Edificio vincolato</option>
+          </select>
+        </label>
+        <label>ACCESSIBILITÀ CANTIERE
+          <select class="complexity-factor-select" data-factor="access" required>
+            <option value="">Seleziona...</option><option value="agevole">Agevole</option><option value="limitata">Limitata</option><option value="difficile">Particolarmente difficoltosa</option>
+          </select>
+        </label>
+        <label>INTERFERENZE CON FINITURE E IMPIANTI
+          <select class="complexity-factor-select" data-factor="interference" required>
+            <option value="">Seleziona...</option><option value="nessuna">Nessuna significativa</option><option value="limitate">Limitate</option><option value="rilevanti">Rilevanti</option>
+          </select>
+        </label>
       </div>
-      <div class="complexity-feedback">Coefficiente applicato: <strong class="complexity-factor">× 1,00</strong></div>
+      <div class="complexity-feedback">Seleziona tutte le caratteristiche per determinare Kc</div>
     </fieldset>
   </article>
 </template>
-<script src="assets/script.js?v=2.4"></script>
+<script src="assets/script.js?v=3.0"></script>
 </body></html>
