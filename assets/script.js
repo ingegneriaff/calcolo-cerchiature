@@ -15,6 +15,7 @@ const CONFIG = {
 const rowsContainer = document.getElementById('rowsContainer');
 const template = document.getElementById('rowTemplate');
 let lastCalculation = null;
+let rowId = 0;
 const euro = value => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(value);
 const number = value => Number.parseFloat(value);
 
@@ -25,7 +26,11 @@ function addRow(values={}) {
   card.querySelector('.width').value = values.width ?? '';
   card.querySelector('.height').value = values.height ?? '';
   if(values.material === 'ca') card.querySelector('input[value="ca"]').checked = true;
-  card.querySelectorAll('.material').forEach(input => input.name = `material-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  // I due radio devono condividere lo stesso name all'interno della singola cerchiatura.
+  // In questo modo selezionare C.A. deseleziona automaticamente Acciaio e viceversa,
+  // senza interferire con le altre cerchiature.
+  const materialGroup = `material-${++rowId}`;
+  card.querySelectorAll('.material').forEach(input => { input.name = materialGroup; });
   card.querySelector('.remove-btn').addEventListener('click',()=>{card.remove();renumberRows();invalidateResults();});
   rowsContainer.appendChild(fragment);
   renumberRows();
