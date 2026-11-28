@@ -9,7 +9,6 @@
 <div class="app-shell">
   <header class="topbar">
     <div class="brand"><div class="brand-mark">SF</div><div><div class="brand-name">STUDIO TECNICO FANCHINI</div><div class="brand-sub">STRUMENTI DI CALCOLO</div></div></div>
-    <span class="version">BASSO PIEMONTE <i></i> V 1.0.2</span>
   </header>
   <main>
     <section class="hero">
@@ -30,10 +29,11 @@
     </section>
 
     <section class="panel">
-      <div class="section-heading"><div><div class="eyebrow">02 / CONFRONTO</div><h2>Aspettativa professionista</h2></div><span class="tag">FACOLTATIVO</span></div>
+      <div class="section-heading"><div><div class="eyebrow">02 / CONFRONTO</div><h2>Aspettativa professionista</h2></div><span class="tag required-tag">OBBLIGATORIO</span></div>
       <label class="field-label" for="expectation">Importo desiderato <span>€</span></label>
-      <input id="expectation" class="money-input" type="number" min="0" step="50" placeholder="Es. 1.800">
-      <p class="helper">Inserisci il compenso che ritieni congruo per l'incarico: confronteremo il valore con la stima calcolata.</p>
+      <input id="expectation" class="money-input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Es. 1.800,00" required aria-describedby="expectationHelp expectationError">
+      <p id="expectationHelp" class="helper">Campo obbligatorio. Inserisci il compenso minimo che ritieni congruo: senza questo importo il calcolo non può essere generato.</p>
+      <p id="expectationError" class="field-error" role="alert" hidden>Inserisci un importo valido maggiore di zero per procedere.</p>
     </section>
 
     <button id="calculateBtn" class="btn btn-primary calculate-btn" type="button"><span>CALCOLA PARCELLA</span><b>↗</b></button>
@@ -42,13 +42,13 @@
       <div class="result-header"><div><div class="eyebrow">03 / RISULTATO</div><h2>Riepilogo economico</h2></div><span class="live-dot">CALCOLATO</span></div>
       <div class="result-total"><span>COMPENSO PROFESSIONALE STIMATO</span><strong id="resultTotal">€ 0,00</strong><small>Importi al netto di cassa professionale e IVA</small></div>
       <div class="breakdown">
-        <div><span>Sopralluogo <small>8%</small></span><strong id="siteFee">€ 0,00</strong></div>
-        <div><span>Progetto, disegni e denuncia sismica <small>67%</small></span><strong id="designFee">€ 0,00</strong></div>
-        <div><span>Direzione lavori <small>25%</small></span><strong id="dlFee">€ 0,00</strong></div>
+        <div><span>Sopralluogo <small>8%, massimo 150 €</small></span><strong id="siteFee">€ 0,00</strong></div>
+        <div><span>Direzione lavori <small>20%</small></span><strong id="dlFee">€ 0,00</strong></div>
+        <div><span>Progettazione, disegni e deposito sismico <small>quota residua</small></span><strong id="designFee">€ 0,00</strong></div>
       </div>
       <div id="comparison" class="comparison hidden"><div><span>SCOSTAMENTO DALL'ASPETTATIVA</span><strong id="deviation">0%</strong></div><p id="comparisonMessage"></p></div>
-      <div class="detail-wrap"><h3>Dettaglio per cerchiatura</h3><div class="table-scroll"><table><thead><tr><th>#</th><th>Materiale</th><th>Dimensioni (cm)</th><th>Superficie</th><th>Stima</th></tr></thead><tbody id="detailBody"></tbody></table></div></div>
-      <div class="notice"><b>Nota metodologica</b><p>Stima preliminare parametrica riferita a cerchiature standard. La valutazione non sostituisce l'analisi delle caratteristiche dell'edificio, delle condizioni esistenti, delle verifiche strutturali e dell'effettiva complessità dell'incarico. Oltre due cerchiature potrebbe rendersi necessario valutare un intervento di miglioramento sismico. Sono escluse prove in sito e prove sui materiali da costruzione.</p></div>
+      <div class="detail-wrap"><h3>Dettaglio per cerchiatura</h3><div class="table-scroll"><table><thead><tr><th>#</th><th>Materiale</th><th>Dimensioni (cm)</th><th>Complessità</th><th>Stima</th></tr></thead><tbody id="detailBody"></tbody></table></div></div>
+      <div class="notice"><b>Nota metodologica</b><p>Stima preliminare parametrica. Il compenso base è pari a 700 €, corretto mediante coefficienti per spessore, larghezza, altezza, materiale e complessità selezionata manualmente. La superficie del vano non entra direttamente nel calcolo. Dalla terza cerchiatura si applica uno sconto del 10%; il compenso di ciascuna cerchiatura è arrotondato ai 10 € più vicini. Il sopralluogo è pari all’8% del totale, con un massimo di 150 €; la Direzione Lavori è pari al 20% e la quota residua è attribuita a progettazione, disegni e deposito sismico. I coefficienti sono criteri economici orientativi, non parametri normativi o tariffe professionali ufficiali. La valutazione non sostituisce l’analisi delle caratteristiche dell’edificio, delle condizioni esistenti, delle verifiche strutturali e dell’effettiva complessità dell’incarico. Sono escluse prove in sito e prove sui materiali da costruzione.</p></div>
       <button id="wordBtn" class="btn btn-export" type="button"><span>⇩ &nbsp; ESPORTA RIEPILOGO WORD</span></button>
     </section>
     <footer>STRUMENTO DI STIMA INTERNA · STUDIO TECNICO FANCHINI</footer>
@@ -63,6 +63,7 @@
       <label>ALTEZZA <span>cm</span><input class="height" type="number" min="1" step="1" placeholder="220"></label>
     </div>
     <div class="material-row"><span>MATERIALE</span><div class="material-options"><label><input type="checkbox" class="material" value="acciaio" checked><span>ACCIAIO</span></label><label><input type="checkbox" class="material" value="ca"><span>C.A.</span></label></div></div>
+    <div class="complexity-row"><label for="complexity">COMPLESSITÀ DELL'INTERVENTO</label><select class="complexity" aria-label="Complessità dell'intervento"><option value="ordinaria">Ordinaria · × 1,00</option><option value="media">Media · × 1,15</option><option value="elevata">Elevata · × 1,30</option></select></div>
   </article>
 </template>
 <script src="assets/script.js"></script>
