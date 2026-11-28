@@ -35,6 +35,7 @@ const CONFIG = {
 const rowsContainer = document.getElementById('rowsContainer');
 const template = document.getElementById('rowTemplate');
 let lastCalculation = null;
+let rowSequence = 0;
 const euro = value => new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(value);
 const number = value => Number.parseFloat(value);
 const roundTo = (value, unit) => Math.round(value / unit) * unit;
@@ -46,10 +47,23 @@ function coefficientFor(value, bands) {
 function addRow(values = {}) {
   const fragment = template.content.cloneNode(true);
   const card = fragment.querySelector('.opening-card');
+  rowSequence += 1;
+  const complexityGroupName = `complexity-${rowSequence}`;
+  card.querySelectorAll('.complexity-choice').forEach(input => { input.name = complexityGroupName; });
   card.querySelector('.thickness').value = values.thickness ?? '';
   card.querySelector('.width').value = values.width ?? '';
   card.querySelector('.height').value = values.height ?? '';
-  card.querySelector('.complexity').value = values.complexity ?? 'ordinaria';
+  const initialComplexity = values.complexity ?? 'ordinaria';
+  const complexityInputs = [...card.querySelectorAll('.complexity-choice')];
+  complexityInputs.forEach(input => { input.checked = input.value === initialComplexity; });
+  const updateComplexityFactor = () => {
+    const selected = card.querySelector('.complexity-choice:checked');
+    const factor = CONFIG.complexityCoefficients[selected ? selected.value : 'ordinaria'];
+    card.querySelector('.complexity-factor').textContent = `× ${factor.toFixed(2).replace('.', ',')}`;
+    invalidateResults();
+  };
+  complexityInputs.forEach(input => input.addEventListener('change', updateComplexityFactor));
+  updateComplexityFactor();
 
   // Selezione esclusiva del materiale, indipendente per ogni cerchiatura.
   const steel = card.querySelector('.material[value="acciaio"]');
@@ -108,7 +122,7 @@ function readRows() {
       width,
       height,
       material: selectedMaterial ? selectedMaterial.value : 'acciaio',
-      complexity: card.querySelector('.complexity').value
+      complexity: (card.querySelector('.complexity-choice:checked') || {}).value || 'ordinaria'
     });
   }
   if (!data.length) throw new Error('Inserisci almeno una cerchiatura completa.');
@@ -141,8 +155,10 @@ function priceOpening(item, index) {
 }
 
 function calculate() {
-  const expectation = number(document.getElementById('expectation').value);
-  if (!Number.isFinite(expectation) || expectation <= 0) {
+  const expectationInput = document.getElementById('expectation');
+  const rawExpectation = expectationInput.value.trim();
+  const expectation = rawExpectation === '' ? NaN : number(rawExpectation);
+  if (!expectationInput.checkValidity() || !Number.isFinite(expectation) || expectation <= 0) {
     throw new Error('L’aspettativa minima del professionista è obbligatoria. Inserisci un importo maggiore di zero.');
   }
   const items = readRows().map(priceOpening);
@@ -166,6 +182,7 @@ function render(result) {
       <td>${item.material === 'ca' ? 'C.A.' : 'Acciaio'}</td>
       <td>${item.thickness} × ${item.width} × ${item.height}</td>
       <td>${({ ordinaria: 'Ordinaria', media: 'Media', elevata: 'Elevata' })[item.complexity]}</td>
+      <td>× ${item.kComplexity.toFixed(2).replace('.', ',')}</td>
       <td>${euro(item.price)}</td>
     </tr>`).join('');
 
@@ -200,7 +217,7 @@ function exportWord() {
     <tr>
       <td>${index + 1}</td><td>${item.material === 'ca' ? 'C.A.' : 'Acciaio'}</td>
       <td>${item.thickness}</td><td>${item.width}</td><td>${item.height}</td>
-      <td>${complexityNames[item.complexity]}</td><td>${item.kThickness.toFixed(2)}</td>
+      <td>${complexityNames[item.complexity]}</td><td>${item.kComplexity.toFixed(2)}</td><td>${item.kThickness.toFixed(2)}</td>
       <td>${item.kWidth.toFixed(2)}</td><td>${item.kHeight.toFixed(2)}</td>
       <td>${item.discount ? '10%' : '—'}</td><td>${euro(item.price)}</td>
     </tr>`).join('');
@@ -211,7 +228,7 @@ function exportWord() {
     </style></head><body>
     <h1>Riepilogo parcella cerchiature</h1><p>Studio Tecnico Fanchini — Stima economica orientativa</p>
     ${result.expectation !== null ? `<p>Aspettativa professionista: ${esc(euro(result.expectation))}</p>` : ''}
-    <table><tr><th>#</th><th>Materiale</th><th>Spessore</th><th>Larghezza</th><th>Altezza</th><th>Complessità</th><th>Ks</th><th>Kl</th><th>Kh</th><th>Sconto</th><th>Stima</th></tr>${rows}</table>
+    <table><tr><th>#</th><th>Materiale</th><th>Spessore</th><th>Larghezza</th><th>Altezza</th><th>Complessità</th><th>Kc</th><th>Ks</th><th>Kl</th><th>Kh</th><th>Sconto</th><th>Stima</th></tr>${rows}</table>
     <p class="total">Totale stimato: ${esc(euro(result.total))}</p>
     <p>Sopralluogo (8%, massimo 150 €): ${esc(euro(result.site))}<br>
     Direzione lavori (20%): ${esc(euro(result.dl))}<br>
@@ -243,8 +260,9 @@ document.getElementById('clearBtn').addEventListener('click', () => {
 document.getElementById('calculateBtn').addEventListener('click', () => {
   const expectationInput = document.getElementById('expectation');
   const expectationError = document.getElementById('expectationError');
-  const expectation = number(expectationInput.value);
-  if (!Number.isFinite(expectation) || expectation <= 0) {
+  const rawExpectation = expectationInput.value.trim();
+  const expectation = rawExpectation === '' ? NaN : number(rawExpectation);
+  if (!expectationInput.checkValidity() || !Number.isFinite(expectation) || expectation <= 0) {
     expectationInput.setAttribute('aria-invalid', 'true');
     expectationError.hidden = false;
     expectationInput.focus();
@@ -259,7 +277,8 @@ rowsContainer.addEventListener('input', invalidateResults);
 rowsContainer.addEventListener('change', invalidateResults);
 document.getElementById('expectation').addEventListener('input', () => {
   const input = document.getElementById('expectation');
-  const value = number(input.value);
+  const rawValue = input.value.trim();
+  const value = rawValue === '' ? NaN : number(rawValue);
   if (Number.isFinite(value) && value > 0) {
     input.removeAttribute('aria-invalid');
     document.getElementById('expectationError').hidden = true;
