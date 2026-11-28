@@ -234,7 +234,7 @@ function exportWord() {
     <p>Sopralluogo (8%, massimo 150 €): ${esc(euro(result.site))}<br>
     Progettazione, disegni e deposito sismico (${result.designPercentage.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%): ${esc(euro(result.design))}<br>
     Direzione lavori (20%): ${esc(euro(result.dl))}</p>
-    <p><b>Nota:</b> Stima preliminare parametrica. I coefficienti sono criteri economici orientativi e non costituiscono parametri normativi o tariffe professionali ufficiali. La valutazione non sostituisce l'analisi delle caratteristiche dell'edificio, delle condizioni esistenti, delle verifiche strutturali e dell'effettiva complessità dell'incarico. Sono escluse prove in sito e prove sui materiali da costruzione. Importi al netto di cassa professionale e IVA.</p>
+
     </body></html>`;
   const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
   const url = URL.createObjectURL(blob);
