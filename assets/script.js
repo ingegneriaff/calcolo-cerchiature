@@ -167,7 +167,8 @@ function calculate() {
   const dl = total * CONFIG.dlRate;
   const design = total - site - dl;
   const deviation = (expectation - total) / total * 100;
-  return { items, total, site, design, dl, expectation, deviation };
+  const designPercentage = total > 0 ? (design / total) * 100 : 0;
+  return { items, total, site, design, designPercentage, dl, expectation, deviation };
 }
 
 function render(result) {
@@ -175,6 +176,7 @@ function render(result) {
   document.getElementById('resultTotal').textContent = euro(result.total);
   document.getElementById('siteFee').textContent = euro(result.site);
   document.getElementById('designFee').textContent = euro(result.design);
+  document.getElementById('designPercentage').textContent = `${result.designPercentage.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   document.getElementById('dlFee').textContent = euro(result.dl);
   document.getElementById('detailBody').innerHTML = result.items.map((item, index) => `
     <tr>
@@ -226,15 +228,12 @@ function exportWord() {
     table{border-collapse:collapse;width:100%;font-size:8pt}th,td{border:1px solid #888;padding:6px;text-align:left}
     th{background:#e8edf2}.total{font-size:15pt;font-weight:bold}p{font-size:10pt;line-height:1.4}
     </style></head><body>
-    <h1>Riepilogo parcella cerchiature</h1><p>Studio Tecnico Fanchini — Stima economica orientativa</p>
-    ${result.expectation !== null ? `<p>Aspettativa professionista: ${esc(euro(result.expectation))}</p>` : ''}
+    <h1>Riepilogo parcella cerchiature</h1>
     <table><tr><th>#</th><th>Materiale</th><th>Spessore</th><th>Larghezza</th><th>Altezza</th><th>Complessità</th><th>Kc</th><th>Ks</th><th>Kl</th><th>Kh</th><th>Sconto</th><th>Stima</th></tr>${rows}</table>
     <p class="total">Totale stimato: ${esc(euro(result.total))}</p>
     <p>Sopralluogo (8%, massimo 150 €): ${esc(euro(result.site))}<br>
-    Direzione lavori (20%): ${esc(euro(result.dl))}<br>
-    Progettazione, disegni e deposito sismico (quota residua): ${esc(euro(result.design))}</p>
-    ${result.deviation !== null ? `<p>Scostamento rispetto all’aspettativa: ${result.deviation.toFixed(1)}%</p>` : ''}
-    <p><b>Criterio di calcolo:</b> compenso base 700 €, moltiplicato per la media dei coefficienti di spessore e larghezza, per i coefficienti di altezza, materiale e complessità. Dalla terza cerchiatura è applicato uno sconto del 10%. Il compenso di ciascuna cerchiatura è arrotondato ai 10 € più vicini.</p>
+    Progettazione, disegni e deposito sismico (${result.designPercentage.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%): ${esc(euro(result.design))}<br>
+    Direzione lavori (20%): ${esc(euro(result.dl))}</p>
     <p><b>Nota:</b> Stima preliminare parametrica. I coefficienti sono criteri economici orientativi e non costituiscono parametri normativi o tariffe professionali ufficiali. La valutazione non sostituisce l'analisi delle caratteristiche dell'edificio, delle condizioni esistenti, delle verifiche strutturali e dell'effettiva complessità dell'incarico. Sono escluse prove in sito e prove sui materiali da costruzione. Importi al netto di cassa professionale e IVA.</p>
     </body></html>`;
   const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
